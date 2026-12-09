@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarginMitr — what the distributor route really costs you</title>
+<meta name="description" content="Honest margin calculator for retailers: distributor vs direct buying, true margin, leakage, break-even volume and a negotiation target price. Your numbers only.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top">Margin<em>Mitr</em></a>
+  <nav aria-label="Sections">
+    <a href="#calculator">Calculator</a><a href="#verdict">Verdict</a><a href="#negotiate">Negotiate</a><a href="#how">How it counts</a>
+  </nav>
+  <span class="itch">Fix My Itch · 68.5</span>
+</header>
+
+<main id="top">
+  <!-- Layer 1: problem -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">For retailers pushed into distributor margins</p>
+      <h1>The margin you see is not the margin you <em>keep.</em></h1>
+      <p class="standfirst">Put in your MRP, what the distributor charges, what direct or wholesale would charge, and what transport and storage really cost. MarginMitr shows the true margin on both routes — and the price to ask for.</p>
+      <p class="honest">Honest calculator. Your inputs only. No market data, no invented prices, nothing sent anywhere.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="#calculator">Count my margin</a>
+        <button class="btn btn-ghost" type="button" data-preset="kirana">Try an example</button>
+      </div>
+    </div>
+    <figure class="stage" aria-labelledby="stage-caption">
+      <div id="scene" role="img" aria-label="3D bars comparing MRP, distributor true margin, direct true margin and leakage per unit. Values are listed below the chart."></div>
+      <figcaption id="stage-caption">
+        <span><i class="sw sw-cream"></i>MRP <b id="leg-mrp">—</b></span>
+        <span><i class="sw sw-wine"></i>Distributor margin <b id="leg-dist">—</b></span>
+        <span><i class="sw sw-gold"></i>Direct margin <b id="leg-direct">—</b></span>
+        <span><i class="sw sw-leak"></i>Leakage / unit <b id="leg-leak">—</b></span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- Layer 2: calculator -->
+  <section id="calculator" class="sheet">
+    <div class="sheet-head">
+      <p class="eyebrow dark">Your numbers</p>
+      <h2>One product, two routes</h2>
+      <div class="presets" role="group" aria-label="Illustrative examples">
+        <button type="button" data-preset="kirana">Kirana staple</button>
+        <button type="button" data-preset="pharmacy">Pharmacy item</button>
+        <button type="button" data-preset="thin">Thin-margin case</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <p class="note">Examples are illustrative starting points, not market prices. Replace every number with your own bill.</p>
+    </div>
+
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>The product</legend>
+        <label>MRP / selling price per unit (₹)
+          <input id="mrp" type="number" min="0" step="any" value="100" inputmode="decimal"></label>
+        <label>Units you sell per month
+          <input id="monthlyVolume" type="number" min="0" step="any" value="1000" inputmode="decimal"></label>
+      </fieldset>
+      <fieldset class="route route-dist">
+        <legend>Distributor route</legend>
+        <label>Distributor price per unit (₹)
+          <input id="distributorPrice" type="number" min="0" step="any" value="80" inputmode="decimal"></label>
+        <label>Transport + storage on this route (₹ / month)
+          <input id="distributorLogisticsMonthly" type="number" min="0" step="any" value="2000" inputmode="decimal"></label>
+      </fieldset>
+      <fieldset class="route route-direct">
+        <legend>Direct / wholesale route</legend>
+        <label>Direct or wholesale price per unit (₹)
+          <input id="directPrice" type="number" min="0" step="any" value="70" inputmode="decimal"></label>
+        <label>Transport + storage on this route (₹ / month)
+          <input id="directLogisticsMonthly" type="number" min="0" step="any" value="8000" inputmode="decimal"></label>
+      </fieldset>
+      <p id="errors" class="errors" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- Layer 3: verdict -->
+  <section id="verdict" class="verdict" aria-live="polite">
+    <p class="eyebrow">The verdict</p>
+    <h2 id="verdict-title">—</h2>
+    <p id="verdict-line" class="verdict-line">—</p>
+    <div class="cards">
+      <article class="card card-dist">
+        <h3>Distributor route</h3>
+        <p class="big" id="dist-margin">—</p><p class="sub">true margin / unit · <span id="dist-pct">—</span> of MRP</p>
+        <dl><dt>Gross margin / unit</dt><dd id="dist-gross">—</dd>
+        <dt>Transport+storage / unit</dt><dd id="dist-log">—</dd>
+        <dt>Monthly profit</dt><dd id="dist-month">—</dd>
+        <dt>Yearly profit</dt><dd id="dist-year">—</dd></dl>
+      </article>
+      <article class="card card-direct">
+        <h3>Direct route</h3>
+        <p class="big" id="direct-margin">—</p><p class="sub">true margin / unit · <span id="direct-pct">—</span> of MRP</p>
+        <dl><dt>Gross margin / unit</dt><dd id="direct-gross">—</dd>
+        <dt>Transport+storage / unit</dt><dd id="direct-log">—</dd>
+        <dt>Monthly profit</dt><dd id="direct-month">—</dd>
+        <dt>Yearly profit</dt><dd id="direct-year">—</dd></dl>
+      </article>
+      <article class="card card-leak">
+        <h3>Leakage on distributor route</h3>
+        <p class="big" id="leak-month">—</p><p class="sub">per month vs direct · <span id="leak-unit">—</span> / unit</p>
+        <dl><dt>Per year</dt><dd id="leak-year">—</dd>
+        <dt>Break-even volume for direct</dt><dd id="breakeven">—</dd></dl>
+        <p class="note" id="breakeven-note"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Layer 4: negotiation -->
+  <section id="negotiate" class="sheet negotiate">
+    <p class="eyebrow dark">Negotiation target</p>
+    <h2>The price to ask your distributor for</h2>
+    <div class="neg-grid">
+      <div>
+        <label class="slider-label" for="targetMarginPct">Margin you want to keep (% of MRP, after transport/storage)
+          <output id="target-out" for="targetMarginPct">25%</output></label>
+        <input id="targetMarginPct" type="range" min="0" max="60" step="1" value="25">
+        <p class="note">Drag it. The target price updates with every other number on this page.</p>
+      </div>
+      <div class="neg-results">
+        <p>To match the direct route, distributor price must be <b id="match-price">—</b>
+           <span id="match-cut" class="note"></span></p>
+        <p>To keep your target margin, distributor price must be <b id="target-price">—</b>
+           <span id="target-cut" class="note"></span></p>
+        <button class="btn btn-wine" type="button" id="copy">Copy a one-line summary</button>
+        <p id="copy-status" class="note" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Layer 5: method + limits -->
+  <section id="how" class="how">
+    <div>
+      <p class="eyebrow dark">How it counts</p>
+      <h2>Plain arithmetic, shown in full</h2>
+      <ul>
+        <li><b>True margin / unit</b> = MRP − buy price − (monthly transport+storage ÷ monthly units).</li>
+        <li><b>Leakage</b> = direct-route monthly profit − distributor-route monthly profit, at the same volume.</li>
+        <li><b>Break-even volume</b> = extra monthly running cost of direct ÷ saving per unit vs distributor.</li>
+        <li><b>Target price</b> = MRP × (1 − target margin %) − distributor logistics per unit.</li>
+      </ul>
+    </div>
+    <div class="limits">
+      <h3>Honest limits</h3>
+      <ul>
+        <li>Assumes you sell at MRP. Discounting, GST treatment, credit period, damage/expiry, schemes and cashback are not counted — add them into the prices or logistics you enter.</li>
+        <li>One product at a time. A direct trip shared across many products should have its cost split before you enter it.</li>
+        <li>It cannot tell you whether a direct supplier will actually sell to you, or at that price. It only prices the gap.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>MarginMitr · Fix My Itch MVP · Runs fully in your browser — no data leaves this page.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
